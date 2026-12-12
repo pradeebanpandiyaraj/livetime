@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="author" content="Pradeeban Pandiaraj" />
-  <meta name="description" content="Estimated Live Time by Pradeeban Pandiaraj — Self-contained 1ms live Solar System observatory, world clocks, planetary day differences, relativistic time dilation, and closest-approach alerts anchored to Thanjavur Periya Kovil Sri Vimana (T_ref = 0)." />
+  <meta name="description" content="Estimated Live Time by Pradeeban Pandiaraj — Real-time solar system observatory, world clocks, planetary day-length comparisons, relativistic time offsets, and closest-approach alerts anchored to Thanjavur Periya Kovil Sri Vimana (T_ref = 0)." />
   <title>Estimated Live Time — Pradeeban Pandiaraj Observatory</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -35,8 +35,8 @@
       font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Roboto', sans-serif;
       background-color: #03060f;
       background-image:
-        radial-gradient(circle at 18% 8%, rgba(14, 165, 233, 0.11), transparent 42%),
-        radial-gradient(circle at 84% 12%, rgba(245, 158, 11, 0.08), transparent 40%),
+        radial-gradient(circle at 16% 8%, rgba(14, 165, 233, 0.12), transparent 42%),
+        radial-gradient(circle at 85% 12%, rgba(245, 158, 11, 0.08), transparent 40%),
         linear-gradient(180deg, #03060f 0%, #060d1f 52%, #03060f 100%);
       color: #e2e8f0;
       min-height: 100vh;
@@ -47,10 +47,10 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(71, 105, 175, 0.24);
-      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.72);
     }
     .obs-card {
-      background: rgba(5, 10, 24, 0.9);
+      background: rgba(5, 10, 24, 0.92);
       border: 1px solid rgba(51, 65, 85, 0.72);
     }
     .tabular {
@@ -74,7 +74,7 @@
 </head>
 <body class="text-slate-200 antialiased selection:bg-sky-500/30 selection:text-sky-100">
 
-  <!-- Top Desktop Observatory Header & Telemetry Bar -->
+  <!-- Top Observatory Header -->
   <header class="sticky top-0 z-30 obs-panel border-b border-slate-800/80">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
       <div class="flex items-start sm:items-center gap-3.5">
@@ -98,7 +98,7 @@
             </span>
           </div>
           <p class="text-xs text-slate-400 mt-0.5">
-            Anchor: Thanjavur Periya Kovil Sri Vimana (10°46'58"N, 79°07'54"E, T_ref = 0) • Runs 100% client-side in this preview &amp; can be exported/published freely to GitHub Pages, Cloudflare Pages, or Netlify.
+            Master Reference: Thanjavur Periya Kovil Sri Vimana (10°46'58"N, 79°07'54"E, T_ref = 0) • Continuous Real-Time Solar &amp; Relativistic Observatory
           </p>
         </div>
       </div>
@@ -113,7 +113,7 @@
           <span id="topJ2000" class="text-amber-300 font-semibold tabular">0.00000000d</span>
         </div>
         <div class="obs-card rounded-xl px-3 py-2">
-          <span class="text-slate-400">Tick: </span>
+          <span class="text-slate-400">Cadence: </span>
           <span id="topTickRate" class="text-emerald-300 font-semibold tabular">1.00 ms</span>
         </div>
         <button id="alertToggleBtn" type="button" class="px-3.5 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20 transition cursor-pointer flex items-center gap-2 font-semibold">
@@ -136,7 +136,7 @@
 
   <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Row 1: Sri Vimana T_ref = 0 Anchor Clock + Relativistic & L1 Readout -->
+    <!-- Anchor Clock & L1 Relativistic Summary -->
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
       <div class="xl:col-span-8 obs-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -145,7 +145,7 @@
               Master Reference T_ref = 0 • Thanjavur Periya Kovil Sri Vimana
             </span>
             <h2 class="text-base sm:text-lg font-bold text-white mt-1.5">
-              Zero-Anchor Live Observatory Clock (Continuous 1 ms Loop)
+              Zero-Anchor Live Observatory Clock (1 ms Continuous Loop)
             </h2>
           </div>
           <div class="text-right font-mono text-xs text-slate-400">
@@ -196,7 +196,7 @@
             Sun–Earth L1 &amp; Relativistic Drift
           </h3>
           <p class="text-slate-400 font-sans mt-0.5 text-xs">
-            Lagrange L1 baseline ~1.50M km sunward (~0.01 AU) with live light-time and proper-time offset relative to T_ref = 0.
+            Lagrange L1 station ~1.50M km sunward (~0.01 AU) with real-time light-time lag and proper-time rate offset relative to T_ref = 0.
           </p>
         </div>
 
@@ -220,14 +220,14 @@
         </div>
 
         <div class="obs-card rounded-xl p-3 text-[11px] text-slate-300 leading-relaxed">
-          <span class="text-sky-300 font-semibold">Proper Time Relation:</span><br />
+          <span class="text-sky-300 font-semibold">Proper Time Model:</span><br />
           dτ/dt ≈ 1 + Φ/c² − v²/(2c²)<br />
-          <span class="text-slate-400">Static export note: Upload index.html alone to host free.</span>
+          <span class="text-slate-400">Anchored to Thanjavur Sri Vimana (T_ref = 0).</span>
         </div>
       </div>
     </section>
 
-    <!-- Row 2: Multi-Country Earth Real-Time Clocks -->
+    <!-- Multi-Country Earth Clocks -->
     <section class="obs-panel rounded-2xl p-5 space-y-3.5">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
@@ -235,7 +235,7 @@
             Multi-Country Earth Clocks (1 ms Live)
           </h2>
           <p class="text-xs text-slate-400">
-            Simultaneous local dates, millisecond clocks, and time zones across IST, UTC, EST, PST, CET, JST, and GST
+            Simultaneous local dates, millisecond clocks, and time zones across IST, UTC, EST, PST, CET, JST, GST, and GMT
           </p>
         </div>
         <span class="text-xs font-mono text-amber-300">Anchor: Thanjavur (IST, UTC+05:30)</span>
@@ -245,22 +245,22 @@
       </div>
     </section>
 
-    <!-- Row 3: Desktop Orbital Viewport (3D WebGL with Automatic 2D Orbital Radar Fallback) + Inspector -->
+    <!-- Orbital Viewport & Body Inspector -->
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
       <div class="xl:col-span-7 obs-panel rounded-2xl p-5 flex flex-col">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-white">
-              Solar System Orbital Viewport (3D WebGL + Auto 2D Fallback)
+              Solar System Orbital Viewport
             </h2>
             <p class="text-xs text-slate-400">
-              Drag to orbit/pan • Scroll to zoom • Click any body or select from inspector
+              Drag to orbit or pan • Scroll to zoom • Click any body or pick from the inspector
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-xl p-1 text-xs font-mono">
             <button id="zoomInnerBtn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-semibold cursor-pointer">Inner</button>
             <button id="zoomFullBtn" type="button" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white cursor-pointer">Full System</button>
-            <button id="modeToggleBtn" type="button" class="px-2.5 py-1 rounded-lg text-emerald-300 hover:bg-slate-800 cursor-pointer">View: Auto 3D</button>
+            <button id="modeToggleBtn" type="button" class="px-2.5 py-1 rounded-lg text-emerald-300 hover:bg-slate-800 cursor-pointer">Mode: Auto 3D</button>
             <button id="resetViewBtn" type="button" class="px-2.5 py-1 rounded-lg text-amber-300 hover:bg-slate-800 cursor-pointer">Reset</button>
           </div>
         </div>
@@ -270,7 +270,7 @@
             Initializing orbital viewport...
           </div>
           <div class="absolute bottom-2.5 left-3 z-10 font-mono text-[10px] text-slate-400 bg-slate-950/90 px-2.5 py-1 rounded-lg border border-slate-800">
-            Cyan vector: Earth ↔ Selected Target • Automatically uses 2D Orbital Radar if WebGL is unavailable
+            Cyan line: Earth ↔ Selected Body • Automatic 2D Orbital Radar when WebGL is unavailable
           </div>
         </div>
       </div>
@@ -347,7 +347,7 @@
       </div>
     </section>
 
-    <!-- Row 4: Closest Approach Scanner & Alert Dispatch Log -->
+    <!-- Closest Approach Scanner & Alert Log -->
     <section class="obs-panel rounded-2xl p-5 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
@@ -399,7 +399,7 @@
       </div>
     </section>
 
-    <!-- Row 5: Full Planetary Day-Length, J2000 Cycles & Live Time Offset Matrix -->
+    <!-- Planetary Day-Length, J2000 Cycles & Live Time Offset Matrix -->
     <section class="obs-panel rounded-2xl p-5 space-y-3.5">
       <div>
         <h2 class="text-base sm:text-lg font-bold text-white">
@@ -429,13 +429,13 @@
       </div>
     </section>
 
-    <!-- Footer -->
+    <!-- Observatory Footer -->
     <footer class="obs-panel rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs font-mono text-slate-400">
       <div>
         <span class="text-white font-semibold">Estimated Live Time</span> • Owner: <span class="text-amber-300 font-semibold">Pradeeban Pandiaraj</span>
       </div>
       <div>
-        Thanjavur Periya Kovil Sri Vimana (10°46'58"N, 79°07'54"E, T_ref = 0) • Free Static Export Ready
+        Thanjavur Periya Kovil Sri Vimana (10°46'58"N, 79°07'54"E, T_ref = 0) • Live Astronomical Observatory
       </div>
     </footer>
 
@@ -445,18 +445,12 @@
     (function () {
       'use strict';
 
-      // =========================================================================
-      // PHYSICAL & EPHEMERIS CONSTANTS (FACT-ONLY)
-      // =========================================================================
+      // Physical & Astronomical Constants
       const C_KM_S = 299792.458;
       const C_M_S = 299792458.0;
       const GM_SUN = 1.32712440018e20;
-      const GM_EARTH = 3.986004418e14;
-      const R_EARTH_M = 6371000.0;
-      const V_ROT_TJV_M_S = 456.4;
       const AU_KM = 149597870.7;
       const SEC_PER_DAY = 86400;
-      const DAYS_PER_YEAR = 365.25;
       const J2000_MS = Date.UTC(2000, 0, 1, 12, 0, 0);
       const DEG2RAD = Math.PI / 180;
 
@@ -561,12 +555,10 @@
         }
       ];
 
-      // =========================================================================
-      // STATE & HIGH-RESOLUTION 1 MS CLOCK
-      // =========================================================================
+      // Observatory State & 1 ms Clock
       let selectedBody = 'mars';
       let fullSystemZoom = false;
-      let viewPreference = 'auto'; // 'auto' | '3d' | '2d'
+      let viewPreference = 'auto';
       let alertsOn = false;
       let alertHistory = [];
       let alertSeenKeys = new Set();
@@ -635,9 +627,7 @@
         return `${sign}${a.toFixed(2)} h vs 24.0 h`;
       }
 
-      // =========================================================================
-      // KEPLERIAN EPHEMERIS & RELATIVISTIC CALCULATIONS
-      // =========================================================================
+      // Ephemeris & Relativistic Calculations
       function solveKepler(M, e) {
         let E = M;
         for (let i = 0; i < 8; i++) {
@@ -665,11 +655,11 @@
         const cosW = Math.cos(omega), sinW = Math.sin(omega);
         const cosI = Math.cos(inc), sinI = Math.sin(inc);
 
-        const xEcl = (cosO * cosW - sinO * sinW * cosI) * xOrb + (-cosO * sinW - sinO * cosW * cosI) * yOrb;
-        const yEcl = (sinO * cosW + cosO * sinW * cosI) * xOrb + (-sinO * sinW + cosO * cosW * cosI) * yOrb;
-        const zEcl = (sinW * sinI) * xOrb + (cosW * sinI) * yOrb;
-
-        return { x: xEcl, y: yEcl, z: zEcl };
+        return {
+          x: (cosO * cosW - sinO * sinW * cosI) * xOrb + (-cosO * sinW - sinO * cosW * cosI) * yOrb,
+          y: (sinO * cosW + cosO * sinW * cosI) * xOrb + (-sinO * sinW + cosO * cosW * cosI) * yOrb,
+          z: (sinW * sinI) * xOrb + (cosW * sinI) * yOrb
+        };
       }
 
       function computeSystemPositions(dJ2000) {
@@ -711,7 +701,6 @@
       function computeMetrics(body, elapsedSecToday, distKm, posMap, dJ2000) {
         const lightDelaySec = body.id === 'earth' ? 0 : (distKm / C_KM_S);
 
-        // Estimate heliocentric radius r_m for gravitational potential Phi/c^2
         let rAu = 1.0;
         if (body.id === 'sun') rAu = 0.00465;
         else if (posMap[body.id]) {
@@ -759,9 +748,7 @@
         };
       }
 
-      // =========================================================================
-      // UI INITIALIZATION & REFERENCES
-      // =========================================================================
+      // Interface Population
       function buildUI() {
         const sel = document.getElementById('inspectorSelect');
         const grid = document.getElementById('multiCountryGrid');
@@ -829,9 +816,7 @@
         });
       }
 
-      // =========================================================================
-      // RESILIENT ORBITAL VIEWPORT: 3D THREE.JS WITH AUTOMATIC 2D RADAR FALLBACK
-      // =========================================================================
+      // Orbital Viewport (3D with Automatic 2D Orbital Radar Fallback)
       let scene3, cam3, rend3, ray3;
       let meshes3 = {};
       let rings3 = [];
@@ -918,8 +903,8 @@
             pan2d.zoom = Math.max(0.4, Math.min(4.0, pan2d.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
           }, { passive: false });
         }
-        statusPill.textContent = '2D Orbital Radar Active • Drag to Pan • Scroll to Zoom • Click Body';
-        document.getElementById('engineStatusBadge').textContent = '● 1000 HZ LIVE • 2D RADAR';
+        statusPill.textContent = 'Orbital Radar Active • Drag to Pan • Scroll to Zoom • Click Body';
+        document.getElementById('engineStatusBadge').textContent = '● 1000 HZ LIVE • ORBITAL RADAR';
       }
 
       function initViewport() {
@@ -1021,8 +1006,8 @@
           });
 
           use3d = true;
-          statusPill.textContent = '3D Three.js WebGL Active • Drag to Orbit • Scroll to Zoom';
-          document.getElementById('engineStatusBadge').textContent = '● 1000 HZ LIVE • 3D WEBGL';
+          statusPill.textContent = '3D Heliocentric View Active • Drag to Orbit • Scroll to Zoom';
+          document.getElementById('engineStatusBadge').textContent = '● 1000 HZ LIVE • 3D ORBITAL';
         } catch (_) {
           setup2dFallback(stage, statusPill);
         }
@@ -1096,7 +1081,6 @@
 
         ctx2d.clearRect(0, 0, w, h);
 
-        // Orbit rings in 2D
         Object.keys(KEPLER).forEach(k => {
           const el = KEPLER[k];
           const rPx = el.a * pxPerAu;
@@ -1108,7 +1092,6 @@
           ctx2d.stroke();
         });
 
-        // Earth -> Target vector line
         if (posMap.earth && posMap[selectedBody] && selectedBody !== 'earth') {
           const ex = cx + posMap.earth.x * pxPerAu;
           const ey = cy - posMap.earth.y * pxPerAu;
@@ -1122,13 +1105,11 @@
           ctx2d.stroke();
         }
 
-        // Sun at center
         ctx2d.beginPath();
         ctx2d.arc(cx, cy, Math.max(6, 0.08 * pxPerAu), 0, Math.PI * 2);
         ctx2d.fillStyle = '#f97316';
         ctx2d.fill();
 
-        // Bodies
         Object.keys(KEPLER).forEach(k => {
           const p = posMap[k];
           if (!p) return;
@@ -1179,7 +1160,7 @@
         const pill = document.getElementById('viewportStatusPill');
         if (use3d) {
           viewPreference = '2d';
-          e.target.textContent = 'View: 2D Radar';
+          e.target.textContent = 'Mode: 2D Radar';
           setup2dFallback(stage, pill);
         } else {
           viewPreference = '3d';
@@ -1188,7 +1169,7 @@
             canvas2d = null;
             ctx2d = null;
           }
-          e.target.textContent = 'View: Auto 3D';
+          e.target.textContent = 'Mode: Auto 3D';
           initViewport();
         }
       });
@@ -1198,9 +1179,7 @@
         pan2d = { x: 0, y: 0, zoom: 1.0 };
       });
 
-      // =========================================================================
-      // CLOSEST APPROACH SCANNER & NOTIFICATION DISPATCH
-      // =========================================================================
+      // Closest Approach Scanner & Proximity Notifications
       function pushNotification(title, bodyText) {
         const stamp = new Date().toLocaleTimeString('en-IN', { hour12: false });
         alertHistory.unshift({ stamp, title, bodyText });
@@ -1349,9 +1328,7 @@
         document.getElementById('proximityBanner').classList.add('hidden');
       });
 
-      // =========================================================================
-      // 1 MS (1000 HZ) CONTINUOUS OBSERVATORY LOOP
-      // =========================================================================
+      // 1 ms Continuous Observatory Loop
       function step1ms() {
         const epMs = currentEpochMs();
         const pNow = (typeof performance !== 'undefined' && typeof performance.now === 'function')
@@ -1491,4 +1468,3 @@
   </script>
 </body>
 </html>
-```
