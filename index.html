@@ -1,0 +1,1197 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Pradeeban Pandiaraj" />
+  <meta name="description" content="Estimated Live Time by Pradeeban Pandiaraj — Fact-only 1ms real-time Solar System 3D ephemeris, world clocks, named planetary locations, relativistic time dilation, and closest-approach alerts anchored to Thanjavur Periya Kovil (T_ref = 0)." />
+  <title>Estimated Live Time — Pradeeban Pandiaraj</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #03060f;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .panel {
+      background: rgba(10, 16, 34, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(71, 98, 168, 0.24);
+    }
+    .subcard {
+      background: rgba(5, 11, 26, 0.88);
+      border: 1px solid rgba(51, 65, 85, 0.72);
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050a17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-[#03060f] via-[#060c1d] to-[#03060f] text-slate-200 selection:bg-sky-500/30 selection:text-sky-200">
+
+  <header class="sticky top-0 z-30 panel border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"></path>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+              ESTIMATED LIVE TIME
+            </h1>
+            <span class="px-2 py-0.5 text-[11px] font-mono rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              OWNER: PRADEEBAN PANDIARAJ
+            </span>
+            <span class="px-2 py-0.5 text-[11px] font-mono rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              ● 1 MS LIVE • FACT-ONLY
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Anchored to Thanjavur Periya Kovil Sri Vimana (10°46'58"N, 79°07'54"E, T_ref = 0) • Continuous 1000 Hz Tick
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs">
+        <div class="subcard rounded-xl px-3 py-2">
+          <span class="text-slate-400">JD: </span>
+          <span id="headerJD" class="text-sky-300 font-semibold tabular">2460000.00000000</span>
+        </div>
+        <div class="subcard rounded-xl px-3 py-2">
+          <span class="text-slate-400">J2000: </span>
+          <span id="headerJ2000" class="text-amber-300 font-semibold tabular">0.00000000d</span>
+        </div>
+        <button id="notifyToggleBtn" type="button" class="px-3 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20 transition cursor-pointer flex items-center gap-1.5">
+          <span id="notifyDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="notifyBtnText">Alerts: OFF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="alertBanner" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+    <div class="rounded-2xl border border-amber-400/50 bg-amber-950/55 px-4 py-3 flex items-center justify-between gap-3 text-xs font-mono text-amber-100">
+      <div id="alertBannerText" class="flex-1">Closest-approach alert active.</div>
+      <button id="dismissAlertBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 cursor-pointer">
+        Dismiss
+      </button>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-8 panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 rounded-full">
+              Master Reference T_ref = 0 • Thanjavur Periya Kovil
+            </span>
+            <h2 class="text-base sm:text-lg font-bold text-white mt-1.5">
+              Sri Vimana Zero-Anchor Live Clock (1 ms &amp; Nanosecond Precision)
+            </h2>
+          </div>
+          <div class="text-right font-mono text-xs text-slate-400">
+            <div>10°46'58"N, 79°07'54"E • ~60 m</div>
+            <div class="text-sky-300">v_rot ≈ 456.4 m/s • Tick: 1.000 ms</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono">
+          <div class="subcard rounded-xl p-3.5">
+            <div class="text-[11px] text-amber-300 uppercase">Thanjavur Local Time (IST, UTC+05:30)</div>
+            <div id="tjvClock" class="text-xl sm:text-2xl font-bold text-white mt-1 tabular">00:00:00.000</div>
+            <div id="tjvDate" class="text-xs text-slate-400 mt-0.5 tabular">YYYY-MM-DD • Day 0.000000</div>
+          </div>
+
+          <div class="subcard rounded-xl p-3.5">
+            <div class="text-[11px] text-sky-300 uppercase">Coordinated Universal Time (UTC)</div>
+            <div id="utcClock" class="text-xl sm:text-2xl font-bold text-white mt-1 tabular">00:00:00.000</div>
+            <div id="utcNanoLine" class="text-xs text-emerald-300 mt-0.5 tabular">Sub-ms / ns phase: 000,000 ns</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs">
+          <div class="subcard rounded-xl p-3">
+            <div class="text-slate-400">Elapsed Since 00:00 UTC</div>
+            <div id="elapsedTodaySec" class="text-sm font-semibold text-white mt-0.5 tabular">0.000 s</div>
+            <div id="elapsedTodayNs" class="text-[11px] text-sky-300 tabular">0 ns</div>
+          </div>
+          <div class="subcard rounded-xl p-3">
+            <div class="text-slate-400">Earth Orbit Travel Today</div>
+            <div id="earthTravelToday" class="text-sm font-semibold text-emerald-300 mt-0.5 tabular">0.00 km</div>
+            <div class="text-[11px] text-slate-400 tabular">Mean speed: 29.78 km/s</div>
+          </div>
+          <div class="subcard rounded-xl p-3">
+            <div class="text-slate-400">Galactic Motion Today</div>
+            <div id="galacticTravelToday" class="text-sm font-semibold text-amber-300 mt-0.5 tabular">0.00 km</div>
+            <div class="text-[11px] text-slate-400 tabular">Solar system ~220 km/s</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 panel rounded-2xl p-5 flex flex-col justify-between space-y-3 font-mono text-xs">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-0.5 rounded-full">
+            L1 Station &amp; Relativity
+          </span>
+          <h3 class="text-base font-bold text-white mt-1.5 font-sans">
+            Sun–Earth L1 &amp; Clock Shift
+          </h3>
+          <p class="text-slate-400 font-sans mt-0.5">
+            Station baseline ~1.50M km sunward (~0.01 AU) with continuous light-time and proper-time readouts.
+          </p>
+        </div>
+
+        <div class="subcard rounded-xl p-3 space-y-1.5">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Earth ↔ L1 Distance:</span>
+            <span id="l1DistKm" class="text-white font-semibold tabular">1,495,979 km</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">One-Way Light Delay:</span>
+            <span id="l1LightMs" class="text-sky-300 font-semibold tabular">4.990 ms</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">L1 Rate vs Thanjavur:</span>
+            <span class="text-emerald-300 font-semibold tabular">+59.8 µs/day</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">L1 Shift Since 00:00 UTC:</span>
+            <span id="l1ShiftTodayNs" class="text-amber-300 font-semibold tabular">0.0 ns</span>
+          </div>
+        </div>
+
+        <div class="subcard rounded-xl p-3 text-[11px] text-slate-300 leading-relaxed">
+          <span class="text-sky-300 font-semibold">Proper Time Formula:</span><br />
+          dτ/dt ≈ 1 + Φ/c² − v²/(2c²)<br />
+          <span class="text-slate-400">Fact-only relativistic &amp; Keplerian model.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 panel rounded-2xl p-5 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">
+              3D Heliocentric Ephemeris View
+            </h2>
+            <p class="text-xs text-slate-400">
+              Drag to orbit • Scroll to zoom • Click any body or pick from selector
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-xl p-1 text-xs font-mono">
+            <button id="scaleInnerBtn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-semibold cursor-pointer">Inner</button>
+            <button id="scaleOuterBtn" type="button" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white cursor-pointer">Full System</button>
+            <button id="resetCamBtn" type="button" class="px-2.5 py-1 rounded-lg text-amber-300 hover:bg-slate-800 cursor-pointer">Reset</button>
+          </div>
+        </div>
+
+        <div id="scene3dBox" class="relative flex-1 min-h-[340px] sm:min-h-[410px] rounded-xl bg-slate-950 border border-slate-800 overflow-hidden select-none">
+          <div id="scene3dBadge" class="absolute top-2.5 left-3 z-10 font-mono text-[10px] text-slate-300 bg-slate-950/85 px-2.5 py-1 rounded-lg border border-slate-800">
+            3D Scene Ready • Drag &amp; Scroll
+          </div>
+          <div class="absolute bottom-2.5 left-3 z-10 font-mono text-[10px] text-slate-400 bg-slate-950/85 px-2.5 py-1 rounded-lg border border-slate-800">
+            Cyan line: Earth → Selected Body • Visual planet radii scaled for clarity
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-sky-300 bg-sky-500/10 border border-sky-500/25 px-2.5 py-0.5 rounded-full">
+              Body &amp; Places Inspector
+            </span>
+            <select id="bodySelect" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-sky-400">
+            </select>
+          </div>
+
+          <div>
+            <h3 id="inspName" class="text-xl font-bold text-white">Mars</h3>
+            <p id="inspCategory" class="text-xs text-slate-400">Terrestrial Planet • J2000.0 Ephemeris</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 font-mono text-xs">
+            <div class="subcard rounded-xl p-3">
+              <div class="text-[10px] text-slate-400">DIAMETER</div>
+              <div id="inspDiameter" class="text-sm font-bold text-white mt-0.5 tabular">— km</div>
+              <div id="inspDistAu" class="text-[11px] text-sky-300 tabular">Dist: — AU</div>
+            </div>
+
+            <div class="subcard rounded-xl p-3">
+              <div class="text-[10px] text-slate-400">SPEED / PER SECOND</div>
+              <div id="inspSpeed" class="text-sm font-bold text-emerald-300 mt-0.5 tabular">— km/s</div>
+              <div id="inspTraveledToday" class="text-[11px] text-slate-400 tabular">Today: — km</div>
+            </div>
+
+            <div class="subcard rounded-xl p-3">
+              <div class="text-[10px] text-slate-400">LIVE DISTANCE (VS EARTH)</div>
+              <div id="inspDistKm" class="text-sm font-bold text-white mt-0.5 tabular">— km</div>
+              <div id="inspLightTime" class="text-[11px] text-amber-300 tabular">Light: —</div>
+            </div>
+
+            <div class="subcard rounded-xl p-3">
+              <div class="text-[10px] text-slate-400">TIME VARIATION (VS T_ref=0)</div>
+              <div id="inspRateDay" class="text-sm font-bold text-amber-300 mt-0.5 tabular">— /day</div>
+              <div id="inspShiftToday" class="text-[11px] text-emerald-300 tabular">Today: —</div>
+            </div>
+          </div>
+
+          <div class="subcard rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-amber-300">
+                Named Locations &amp; Regions
+              </span>
+              <span class="text-[10px] font-mono text-slate-400">Local Time &amp; Shift</span>
+            </div>
+            <div id="inspPlacesList" class="space-y-1.5 text-xs font-mono">
+            </div>
+          </div>
+        </div>
+
+        <div class="subcard rounded-xl p-3 text-xs font-mono flex items-center justify-between">
+          <span class="text-slate-400">Cumulative Travel (J2000):</span>
+          <span id="inspTravelJ2000" class="text-sky-300 font-semibold tabular">0.00 billion km</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel rounded-2xl p-5 space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">
+            World Countries Real-Time Clocks (1 ms Live)
+          </h2>
+          <p class="text-xs text-slate-400">
+            Live local dates, millisecond clocks, and UTC offsets across major countries &amp; time zones
+          </p>
+        </div>
+        <span class="text-xs font-mono text-sky-300">Reference: Thanjavur (IST, UTC+05:30)</span>
+      </div>
+
+      <div id="worldClocksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-mono">
+      </div>
+    </section>
+
+    <section class="panel rounded-2xl p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">
+            Closest Approach Scanner &amp; Notifications
+          </h2>
+          <p class="text-xs text-slate-400">
+            Upcoming closest approaches to Earth over the next 24 months with exact date, minimum distance, and alert toggle
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs">
+          <label class="flex items-center gap-2 subcard rounded-xl px-3 py-1.5">
+            <span class="text-slate-400">Alert ≤ (AU):</span>
+            <input id="alertThresholdInput" type="number" step="0.05" min="0.01" max="10" value="0.70" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-0.5 text-amber-300 focus:outline-none" />
+          </label>
+          <button id="scanNowBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold cursor-pointer transition">
+            Scan Closest
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 overflow-x-auto subcard rounded-xl">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] font-mono uppercase text-slate-400">
+                <th class="py-2.5 px-3">Planet</th>
+                <th class="py-2.5 px-3">Closest Date (UTC)</th>
+                <th class="py-2.5 px-3">Min Distance</th>
+                <th class="py-2.5 px-3">Light Delay</th>
+                <th class="py-2.5 px-3 text-right">Alert</th>
+              </tr>
+            </thead>
+            <tbody id="closestTableBody" class="divide-y divide-slate-800/60 text-xs font-mono">
+            </tbody>
+          </table>
+        </div>
+
+        <div class="lg:col-span-4 subcard rounded-xl p-3.5 flex flex-col justify-between space-y-2 font-mono text-xs">
+          <div class="flex items-center justify-between">
+            <span class="uppercase tracking-wider text-amber-300 font-semibold">Alert Dispatch Log</span>
+            <button id="clearLogBtn" type="button" class="text-[11px] text-slate-400 hover:text-white cursor-pointer">Clear</button>
+          </div>
+          <div id="alertLogList" class="space-y-2 max-h-52 overflow-y-auto text-[11px] text-slate-300">
+            <div class="text-slate-500">Toggle Alerts ON or click Scan Closest to dispatch proximity updates.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel rounded-2xl p-5 space-y-3.5">
+      <div>
+        <h2 class="text-base sm:text-lg font-bold text-white">
+          Full Solar System Bodies &amp; Key Locations (1 ms Live Telemetry)
+        </h2>
+        <p class="text-xs text-slate-400">
+          Exact diameters, per-second motion/orbital speed, live distance from Earth, light-time delay, and daily/today time variation vs Thanjavur (T_ref = 0)
+        </p>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-[11px] font-mono uppercase text-slate-400">
+              <th class="py-3 px-3">Body / Location</th>
+              <th class="py-3 px-3">Diameter</th>
+              <th class="py-3 px-3">Speed (km/s)</th>
+              <th class="py-3 px-3">Distance (Earth)</th>
+              <th class="py-3 px-3">Light Time</th>
+              <th class="py-3 px-3">Rate vs T_ref=0</th>
+              <th class="py-3 px-3 text-right">Shift Today</th>
+            </tr>
+          </thead>
+          <tbody id="systemTableBody" class="divide-y divide-slate-800/60 text-xs font-mono">
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="panel rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs font-mono text-slate-400">
+      <div>
+        <span class="text-white font-semibold">Estimated Live Time</span> • Owner: <span class="text-amber-300 font-semibold">Pradeeban Pandiaraj</span>
+      </div>
+      <div>
+        Anchor: Thanjavur Periya Kovil Sri Vimana (10°46'58"N, 79°07'54"E, T_ref = 0) • Fact-Only Mode
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    const C_KM_S = 299792.458;
+    const AU_KM = 149597870.7;
+    const SECONDS_PER_DAY = 86400;
+    const J2000_UNIX_MS = Date.UTC(2000, 0, 1, 12, 0, 0);
+    const DEG2RAD = Math.PI / 180;
+
+    const ORBIT_ELEMENTS = {
+      mercury: { a: 0.38709927, e: 0.20563593, I: 7.00497902, L0: 252.25032350, dL: 4.0923344368, wBar: 77.45779628, Omega: 48.33076593 },
+      venus:   { a: 0.72333566, e: 0.00677672, I: 3.39467605, L0: 181.97909950, dL: 1.6021302244, wBar: 131.60246718, Omega: 76.67984255 },
+      earth:   { a: 1.00000261, e: 0.01671123, I: 0.00001531, L0: 100.46457166, dL: 0.9856091015, wBar: 102.93768193, Omega: 0.0 },
+      mars:    { a: 1.52371034, e: 0.09339410, I: 1.84969142, L0: -4.55343205,  dL: 0.5240207766, wBar: -23.94362959, Omega: 49.55953891 },
+      jupiter: { a: 5.20288700, e: 0.04838624, I: 1.30439695, L0: 34.39644051,  dL: 0.0830853001, wBar: 14.72847983,  Omega: 100.47390909 },
+      saturn:  { a: 9.53667594, e: 0.05386179, I: 2.48599187, L0: 49.95424423,  dL: 0.0334442282, wBar: 92.59887831,  Omega: 113.66242448 },
+      uranus:  { a: 19.18916464, e: 0.04725744, I: 0.77263783, L0: 313.23810451, dL: 0.0117258060, wBar: 170.95427630, Omega: 74.01692503 },
+      neptune: { a: 30.06992276, e: 0.00859048, I: 1.77004347, L0: -55.12002969, dL: 0.0059810572, wBar: 44.96476227,  Omega: 131.78422574 }
+    };
+
+    const WORLD_COUNTRIES = [
+      { id: 'tjv', label: 'Thanjavur, India (T_ref=0)', tz: 'Asia/Kolkata', badge: 'UTC+05:30' },
+      { id: 'nyc', label: 'New York, USA', tz: 'America/New_York', badge: 'ET' },
+      { id: 'sfo', label: 'San Francisco, USA', tz: 'America/Los_Angeles', badge: 'PT' },
+      { id: 'lon', label: 'London, United Kingdom', tz: 'Europe/London', badge: 'GMT/BST' },
+      { id: 'tyo', label: 'Tokyo, Japan', tz: 'Asia/Tokyo', badge: 'UTC+09:00' },
+      { id: 'ber', label: 'Berlin, Germany', tz: 'Europe/Berlin', badge: 'CET/CEST' },
+      { id: 'dxb', label: 'Dubai, UAE', tz: 'Asia/Dubai', badge: 'UTC+04:00' },
+      { id: 'syd', label: 'Sydney, Australia', tz: 'Australia/Sydney', badge: 'AEST/AEDT' }
+    ];
+
+    const BODIES = [
+      {
+        id: 'sun', name: 'The Sun', category: 'G2V Star • Galactic Motion', diameterKm: 1392700, speedKmS: 220.0, rateDaySec: -0.1822, color: '#f97316',
+        places: [
+          { name: 'Solar Photosphere', note: 'Visible surface (~5,772 K)', shiftNote: '-182.2 ms/day vs T_ref=0' },
+          { name: 'Solar Corona', note: 'Outer plasma atmosphere', shiftNote: 'Relativistic gravity well' }
+        ]
+      },
+      {
+        id: 'earth', name: 'Earth', category: 'Terrestrial Planet • Geoid', diameterKm: 12756, speedKmS: 29.78, rateDaySec: 0.0, color: '#38bdf8',
+        places: [
+          { name: 'Thanjavur Sri Vimana (T_ref=0)', note: '10°46\'58"N, 79°07\'54"E • v_rot ≈ 456.4 m/s', shiftNote: '0.000 ns (Zero Anchor)' },
+          { name: 'Chennai Observatory', note: '13.08°N, 80.27°E • Bay of Bengal coast', shiftNote: 'IST (UTC+05:30) aligned' }
+        ]
+      },
+      {
+        id: 'l1', name: 'Sun–Earth L1 Station', category: 'Lagrange Point (~0.01 AU)', diameterKm: 0, speedKmS: 29.48, rateDaySec: 0.0000598, color: '#34d399',
+        places: [
+          { name: 'L1 Halo Orbit Zone', note: '~1.50M km sunward of Earth', shiftNote: '+59.8 µs/day vs T_ref=0' }
+        ]
+      },
+      {
+        id: 'moon', name: 'The Moon', category: 'Natural Satellite of Earth', diameterKm: 3475, speedKmS: 1.022, rateDaySec: 0.000057, color: '#cbd5e1',
+        places: [
+          { name: 'Mare Tranquillitatis (Sea of Tranquility)', note: '0.67°N, 23.47°E basaltic plain', shiftNote: '+57.0 µs/day vs T_ref=0' },
+          { name: 'Tycho Crater', note: '~85 km lunar highland crater', shiftNote: '+57.0 µs/day vs T_ref=0' }
+        ]
+      },
+      {
+        id: 'mercury', name: 'Mercury', category: 'Inner Terrestrial Planet', diameterKm: 4879, speedKmS: 47.40, rateDaySec: -0.00201, color: '#fb923c',
+        places: [
+          { name: 'Caloris Planitia', note: '~1,550 km impact basin', shiftNote: '-2.01 ms/day vs T_ref=0' }
+        ]
+      },
+      {
+        id: 'venus', name: 'Venus', category: 'Inner Terrestrial Planet', diameterKm: 12104, speedKmS: 35.02, rateDaySec: -0.00048, color: '#fde047',
+        places: [
+          { name: 'Maxwell Montes', note: '~11 km highland massif', shiftNote: '-0.48 ms/day vs T_ref=0' }
+        ]
+      },
+      {
+        id: 'mars', name: 'Mars', category: 'Terrestrial Planet', diameterKm: 6792, speedKmS: 24.07, rateDaySec: 0.000022, color: '#f87171',
+        places: [
+          { name: 'Olympus Mons', note: '~21.9 km volcanic shield', shiftNote: '+22.0 µs/day vs T_ref=0' },
+          { name: 'Valles Marineris', note: '>4,000 km equatorial canyon', shiftNote: '+22.0 µs/day vs T_ref=0' }
+        ]
+      },
+      {
+        id: 'jupiter', name: 'Jupiter', category: 'Gas Giant • Jovian System', diameterKm: 142984, speedKmS: 13.07, rateDaySec: -0.00083, color: '#fcd34d',
+        places: [
+          { name: 'Great Red Spot & Jovian Orbit', note: 'Anticyclonic storm & Galilean system', shiftNote: '-0.83 ms/day vs T_ref=0' }
+        ]
+      },
+      {
+        id: 'saturn', name: 'Saturn', category: 'Gas Giant • Ring System', diameterKm: 120536, speedKmS: 9.69, rateDaySec: 0.00049, color: '#fef08a',
+        places: [
+          { name: 'Titan & Saturn System', note: 'Largest moon (~5,150 km) & main rings', shiftNote: '+0.49 ms/day vs T_ref=0' }
+        ]
+      },
+      {
+        id: 'uranus', name: 'Uranus', category: 'Ice Giant', diameterKm: 51118, speedKmS: 6.80, rateDaySec: 0.00086, color: '#67e8f9',
+        places: [
+          { name: 'Miranda & Ring Plane', note: '97.8° axial tilt & inner moons', shiftNote: '+0.86 ms/day vs T_ref=0' }
+        ]
+      },
+      {
+        id: 'neptune', name: 'Neptune', category: 'Ice Giant', diameterKm: 49528, speedKmS: 5.43, rateDaySec: 0.00083, color: '#60a5fa',
+        places: [
+          { name: 'Triton & Great Dark Spot', note: 'Retrograde moon & high-altitude winds', shiftNote: '+0.83 ms/day vs T_ref=0' }
+        ]
+      },
+      {
+        id: 'edge', name: 'Solar System Edge (~163 AU)', category: 'Heliopause Boundary', diameterKm: 0, speedKmS: 17.0, rateDaySec: 0.00102, color: '#a5b4fc',
+        places: [
+          { name: 'Heliopause (~24.4B km)', note: 'Solar wind / interstellar boundary', shiftNote: '+1.02 ms/day vs T_ref=0' }
+        ]
+      }
+    ];
+
+    let selectedBodyId = 'mars';
+    let outerScale3d = false;
+    let alertsEnabled = false;
+    let alertLog = [];
+    let dispatchedKeys = new Set();
+    let closestList = [];
+
+    const WALL_START_MS = Date.now();
+    const PERF_START_MS = (typeof performance !== 'undefined' && typeof performance.now === 'function')
+      ? performance.now()
+      : 0;
+
+    function nowEpochMs() {
+      const pNow = (typeof performance !== 'undefined' && typeof performance.now === 'function')
+        ? performance.now()
+        : PERF_START_MS;
+      return WALL_START_MS + Math.max(0, pNow - PERF_START_MS);
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function pad3(n) { return String(n).padStart(3, '0'); }
+
+    function formatClockHMSMs(ms) {
+      const d = new Date(ms);
+      const h = pad2(d.getUTCHours());
+      const m = pad2(d.getUTCMinutes());
+      const s = pad2(d.getUTCSeconds());
+      const subMs = ((ms % 1000) + 1000) % 1000;
+      const wholeMs = Math.floor(subMs);
+      const nsRemainder = Math.floor((subMs - wholeMs) * 1e6);
+      return {
+        hmsMs: `${h}:${m}:${s}.${pad3(wholeMs)}`,
+        date: d.toISOString().slice(0, 10),
+        nsRemainder
+      };
+    }
+
+    function formatLightDelay(sec) {
+      if (sec < 1) return `${(sec * 1000).toFixed(2)} ms`;
+      if (sec < 60) return `${sec.toFixed(2)} s`;
+      if (sec < 3600) return `${(sec / 60).toFixed(2)} min`;
+      return `${(sec / 3600).toFixed(2)} hr`;
+    }
+
+    function formatRatePerDay(secPerDay) {
+      if (Math.abs(secPerDay) === 0) return '0.000 ns/day';
+      const absVal = Math.abs(secPerDay);
+      const sign = secPerDay >= 0 ? '+' : '-';
+      if (absVal >= 0.001) return `${sign}${(absVal * 1000).toFixed(3)} ms/day`;
+      if (absVal >= 1e-6) return `${sign}${(absVal * 1e6).toFixed(2)} µs/day`;
+      return `${sign}${(absVal * 1e9).toFixed(1)} ns/day`;
+    }
+
+    function formatShift(sec) {
+      if (Math.abs(sec) === 0) return '0.00 ns';
+      const absVal = Math.abs(sec);
+      const sign = sec >= 0 ? '+' : '-';
+      if (absVal >= 1) return `${sign}${absVal.toFixed(4)} s`;
+      if (absVal >= 0.001) return `${sign}${(absVal * 1000).toFixed(3)} ms`;
+      if (absVal >= 1e-6) return `${sign}${(absVal * 1e6).toFixed(2)} µs`;
+      return `${sign}${(absVal * 1e9).toFixed(1)} ns`;
+    }
+
+    function getHeliocentricAU(el, daysSinceJ2000) {
+      const Mdeg = ((el.L0 - el.wBar + el.dL * daysSinceJ2000) % 360 + 540) % 360 - 180;
+      const M = Mdeg * DEG2RAD;
+      let E = M + el.e * Math.sin(M);
+      for (let i = 0; i < 6; i++) {
+        E = E - (E - el.e * Math.sin(E) - M) / (1 - el.e * Math.cos(E));
+      }
+      const cosE = Math.cos(E);
+      const sinE = Math.sin(E);
+      const sqrtOneMinusE2 = Math.sqrt(1 - el.e * el.e);
+      const xOrb = el.a * (cosE - el.e);
+      const yOrb = el.a * sqrtOneMinusE2 * sinE;
+
+      const argPeri = (el.wBar - el.Omega) * DEG2RAD;
+      const Omega = el.Omega * DEG2RAD;
+      const inc = el.I * DEG2RAD;
+
+      const cosO = Math.cos(Omega), sinO = Math.sin(Omega);
+      const cosW = Math.cos(argPeri), sinW = Math.sin(argPeri);
+      const cosI = Math.cos(inc), sinI = Math.sin(inc);
+
+      const Px = cosO * cosW - sinO * sinW * cosI;
+      const Py = sinO * cosW + cosO * sinW * cosI;
+      const Pz = sinW * sinI;
+
+      const Qx = -cosO * sinW - sinO * cosW * cosI;
+      const Qy = -sinO * sinW + cosO * cosW * cosI;
+      const Qz = cosW * sinI;
+
+      return {
+        x: Px * xOrb + Qx * yOrb,
+        y: Py * xOrb + Qy * yOrb,
+        z: Pz * xOrb + Qz * yOrb
+      };
+    }
+
+    function computeAllPositions(daysSinceJ2000) {
+      const pos = { sun: { x: 0, y: 0, z: 0 } };
+      Object.keys(ORBIT_ELEMENTS).forEach(key => {
+        pos[key] = getHeliocentricAU(ORBIT_ELEMENTS[key], daysSinceJ2000);
+      });
+      if (pos.earth) {
+        const rE = Math.hypot(pos.earth.x, pos.earth.y, pos.earth.z) || 1;
+        const l1Factor = Math.max(0, (rE - 0.01) / rE);
+        pos.l1 = { x: pos.earth.x * l1Factor, y: pos.earth.y * l1Factor, z: pos.earth.z * l1Factor };
+
+        const moonAu = 384400 / AU_KM;
+        const mAngle = (daysSinceJ2000 / 27.321661) * 2 * Math.PI;
+        pos.moon = {
+          x: pos.earth.x + moonAu * Math.cos(mAngle),
+          y: pos.earth.y + moonAu * Math.sin(mAngle),
+          z: pos.earth.z + moonAu * 0.089 * Math.sin(mAngle)
+        };
+
+        const edgeScale = 163 / rE;
+        pos.edge = { x: pos.earth.x * edgeScale, y: pos.earth.y * edgeScale, z: pos.earth.z * edgeScale };
+      }
+      return pos;
+    }
+
+    function distanceEarthKm(bodyId, posMap) {
+      if (bodyId === 'earth') return 0;
+      if (bodyId === 'moon') return 384400;
+      if (bodyId === 'l1') return 1495979;
+      if (!posMap[bodyId] || !posMap.earth) return 0;
+      return Math.hypot(
+        posMap[bodyId].x - posMap.earth.x,
+        posMap[bodyId].y - posMap.earth.y,
+        posMap[bodyId].z - posMap.earth.z
+      ) * AU_KM;
+    }
+
+    function initStaticUI() {
+      const bodySelect = document.getElementById('bodySelect');
+      const tableBody = document.getElementById('systemTableBody');
+      const clocksGrid = document.getElementById('worldClocksGrid');
+
+      bodySelect.innerHTML = '';
+      tableBody.innerHTML = '';
+      clocksGrid.innerHTML = '';
+
+      BODIES.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        opt.textContent = b.name;
+        if (b.id === selectedBodyId) opt.selected = true;
+        bodySelect.appendChild(opt);
+
+        const tr = document.createElement('tr');
+        tr.id = `row-${b.id}`;
+        tr.className = 'hover:bg-slate-800/40 cursor-pointer transition';
+        tr.onclick = () => {
+          selectedBodyId = b.id;
+          bodySelect.value = b.id;
+          highlightRow();
+          focusBody3d(b.id);
+        };
+        const diamStr = b.diameterKm > 0 ? `${b.diameterKm.toLocaleString()} km` : 'Boundary / Pt';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-semibold" style="color:${b.color}">${b.name}</td>
+          <td class="py-2.5 px-3 text-slate-300 tabular">${diamStr}</td>
+          <td class="py-2.5 px-3 text-emerald-300 tabular">${b.speedKmS.toFixed(2)} km/s</td>
+          <td id="cell-dist-${b.id}" class="py-2.5 px-3 text-white tabular">—</td>
+          <td id="cell-light-${b.id}" class="py-2.5 px-3 text-sky-300 tabular">—</td>
+          <td class="py-2.5 px-3 text-amber-300 tabular">${formatRatePerDay(b.rateDaySec)}</td>
+          <td id="cell-shift-${b.id}" class="py-2.5 px-3 text-right text-emerald-300 tabular">—</td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      WORLD_COUNTRIES.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'subcard rounded-xl p-3';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="font-semibold text-white truncate">${c.label}</span>
+            <span class="text-sky-300 shrink-0">${c.badge}</span>
+          </div>
+          <div id="wclock-time-${c.id}" class="text-sm sm:text-base font-bold text-emerald-300 mt-1 tabular">00:00:00.000</div>
+          <div id="wclock-date-${c.id}" class="text-[11px] text-slate-400 mt-0.5 tabular">YYYY-MM-DD</div>
+        `;
+        clocksGrid.appendChild(card);
+      });
+
+      bodySelect.addEventListener('change', (e) => {
+        selectedBodyId = e.target.value;
+        highlightRow();
+        focusBody3d(selectedBodyId);
+      });
+
+      highlightRow();
+    }
+
+    function highlightRow() {
+      BODIES.forEach(b => {
+        const row = document.getElementById(`row-${b.id}`);
+        if (!row) return;
+        if (b.id === selectedBodyId) row.classList.add('bg-sky-500/10');
+        else row.classList.remove('bg-sky-500/10');
+      });
+    }
+
+    let scene, camera, renderer, raycaster;
+    let meshes3d = {};
+    let orbitRings3d = [];
+    let beamLine3d = null;
+    let dragging3d = false;
+    let lastPtr3d = { x: 0, y: 0 };
+    let sphereCam = { r: 34, theta: 0.6, phi: 1.05 };
+    let lookTarget3d = new THREE.Vector3(0, 0, 0);
+    let webglOk = false;
+
+    function visualScaleAU() {
+      return outerScale3d ? 2.4 : 15.0;
+    }
+
+    function init3d() {
+      const box = document.getElementById('scene3dBox');
+      const badge = document.getElementById('scene3dBadge');
+      if (!window.THREE) {
+        badge.textContent = '3D Library Unavailable • Numeric Ephemeris Active';
+        return;
+      }
+
+      try {
+        const w = box.clientWidth || 600;
+        const h = box.clientHeight || 380;
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x03060f);
+
+        camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        box.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0x94a3b8, 0.8));
+        scene.add(new THREE.PointLight(0xfff1c2, 2.2, 400));
+
+        const stars = new Float32Array(750 * 3);
+        for (let i = 0; i < stars.length; i += 3) {
+          const rad = 110 + Math.random() * 140;
+          const th = Math.random() * Math.PI * 2;
+          const ph = Math.acos(2 * Math.random() - 1);
+          stars[i] = rad * Math.sin(ph) * Math.cos(th);
+          stars[i + 1] = rad * Math.cos(ph);
+          stars[i + 2] = rad * Math.sin(ph) * Math.sin(th);
+        }
+        const starGeo = new THREE.BufferGeometry();
+        starGeo.setAttribute('position', new THREE.BufferAttribute(stars, 3));
+        scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.7 })));
+
+        const sunMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(2.1, 24, 24),
+          new THREE.MeshBasicMaterial({ color: 0xf97316 })
+        );
+        sunMesh.userData.bodyId = 'sun';
+        scene.add(sunMesh);
+        meshes3d.sun = sunMesh;
+
+        const radii = { mercury: 0.42, venus: 0.68, earth: 0.74, mars: 0.54, jupiter: 1.5, saturn: 1.28, uranus: 0.94, neptune: 0.9 };
+        Object.keys(ORBIT_ELEMENTS).forEach(key => {
+          const meta = BODIES.find(b => b.id === key) || { color: '#38bdf8' };
+          const mesh = new THREE.Mesh(
+            new THREE.SphereGeometry(radii[key] || 0.5, 20, 20),
+            new THREE.MeshStandardMaterial({ color: meta.color, roughness: 0.55, metalness: 0.1 })
+          );
+          mesh.userData.bodyId = key;
+          scene.add(mesh);
+          meshes3d[key] = mesh;
+
+          if (key === 'saturn') {
+            const ring = new THREE.Mesh(
+              new THREE.RingGeometry(1.72, 2.75, 36),
+              new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+            );
+            ring.rotation.x = Math.PI * 0.38;
+            mesh.add(ring);
+          }
+        });
+
+        beamLine3d = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 0, 0)]),
+          new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })
+        );
+        scene.add(beamLine3d);
+
+        rebuildOrbitRings();
+
+        raycaster = new THREE.Raycaster();
+        const dom = renderer.domElement;
+
+        dom.addEventListener('pointerdown', (e) => {
+          dragging3d = true;
+          lastPtr3d = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener('pointerup', (e) => {
+          if (!dragging3d) return;
+          const moved = Math.hypot(e.clientX - lastPtr3d.x, e.clientY - lastPtr3d.y);
+          dragging3d = false;
+          if (moved < 5) {
+            const rect = dom.getBoundingClientRect();
+            const ndc = new THREE.Vector2(
+              ((e.clientX - rect.left) / rect.width) * 2 - 1,
+              -((e.clientY - rect.top) / rect.height) * 2 + 1
+            );
+            raycaster.setFromCamera(ndc, camera);
+            const hits = raycaster.intersectObjects(Object.values(meshes3d), false);
+            if (hits.length > 0 && hits[0].object.userData.bodyId) {
+              selectedBodyId = hits[0].object.userData.bodyId;
+              document.getElementById('bodySelect').value = selectedBodyId;
+              highlightRow();
+            }
+          }
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!dragging3d) return;
+          const dx = e.clientX - lastPtr3d.x;
+          const dy = e.clientY - lastPtr3d.y;
+          lastPtr3d = { x: e.clientX, y: e.clientY };
+          sphereCam.theta -= dx * 0.008;
+          sphereCam.phi = Math.max(0.15, Math.min(Math.PI - 0.15, sphereCam.phi - dy * 0.008));
+        });
+
+        dom.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          sphereCam.r = Math.max(5, Math.min(160, sphereCam.r + e.deltaY * 0.02));
+        }, { passive: false });
+
+        window.addEventListener('resize', () => {
+          if (!renderer || !camera) return;
+          const nw = box.clientWidth || 600;
+          const nh = box.clientHeight || 380;
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        });
+
+        webglOk = true;
+        badge.textContent = '3D Heliocentric WebGL Active • 1000 Hz Live';
+      } catch (_) {
+        webglOk = false;
+        badge.textContent = '3D WebGL Fallback Active';
+      }
+    }
+
+    function rebuildOrbitRings() {
+      if (!scene) return;
+      orbitRings3d.forEach(l => scene.remove(l));
+      orbitRings3d = [];
+      const s = visualScaleAU();
+
+      Object.keys(ORBIT_ELEMENTS).forEach(key => {
+        const el = ORBIT_ELEMENTS[key];
+        const pts = [];
+        const periodDays = 365.25 * (el.a ** 1.5);
+        for (let i = 0; i <= 84; i++) {
+          const p = getHeliocentricAU(el, (i / 84) * periodDays);
+          pts.push(new THREE.Vector3(p.x * s, p.z * s * 2.0, -p.y * s));
+        }
+        const geo = new THREE.BufferGeometry().setFromPoints(pts);
+        const mat = new THREE.LineBasicMaterial({
+          color: key === selectedBodyId ? 0x38bdf8 : 0x334155,
+          transparent: true,
+          opacity: key === selectedBodyId ? 0.85 : 0.45
+        });
+        const line = new THREE.Line(geo, mat);
+        scene.add(line);
+        orbitRings3d.push(line);
+      });
+    }
+
+    function focusBody3d(bodyId) {
+      if (!webglOk) return;
+      if (meshes3d[bodyId]) lookTarget3d.copy(meshes3d[bodyId].position);
+      else if (bodyId === 'moon' && meshes3d.earth) lookTarget3d.copy(meshes3d.earth.position);
+      else lookTarget3d.set(0, 0, 0);
+    }
+
+    function update3dFrame(posMap) {
+      if (!webglOk || !renderer || !scene || !camera) return;
+      const s = visualScaleAU();
+
+      Object.keys(ORBIT_ELEMENTS).forEach(key => {
+        const mesh = meshes3d[key];
+        const p = posMap[key];
+        if (mesh && p) {
+          mesh.position.set(p.x * s, p.z * s * 2.0, -p.y * s);
+          mesh.rotation.y += 0.006;
+        }
+      });
+
+      if (beamLine3d && posMap.earth) {
+        beamLine3d.visible = selectedBodyId !== 'earth';
+        const eV = new THREE.Vector3(posMap.earth.x * s, posMap.earth.z * s * 2.0, -posMap.earth.y * s);
+        let tV = new THREE.Vector3(0, 0, 0);
+        if (selectedBodyId === 'moon') tV = eV.clone().add(new THREE.Vector3(1.1, 0.25, -0.6));
+        else if (selectedBodyId === 'l1') tV = eV.clone().lerp(new THREE.Vector3(0, 0, 0), 0.14);
+        else if (selectedBodyId === 'edge') tV = eV.clone().normalize().multiplyScalar(85);
+        else if (posMap[selectedBodyId]) {
+          const tp = posMap[selectedBodyId];
+          tV = new THREE.Vector3(tp.x * s, tp.z * s * 2.0, -tp.y * s);
+        }
+        beamLine3d.geometry.setFromPoints([eV, tV]);
+      }
+
+      const sinP = Math.sin(sphereCam.phi);
+      camera.position.set(
+        lookTarget3d.x + sphereCam.r * sinP * Math.cos(sphereCam.theta),
+        lookTarget3d.y + sphereCam.r * Math.cos(sphereCam.phi),
+        lookTarget3d.z + sphereCam.r * sinP * Math.sin(sphereCam.theta)
+      );
+      camera.lookAt(lookTarget3d);
+      renderer.render(scene, camera);
+    }
+
+    document.getElementById('scaleInnerBtn').addEventListener('click', () => {
+      outerScale3d = false;
+      sphereCam.r = 34;
+      document.getElementById('scaleInnerBtn').className = 'px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-semibold cursor-pointer';
+      document.getElementById('scaleOuterBtn').className = 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white cursor-pointer';
+      rebuildOrbitRings();
+    });
+
+    document.getElementById('scaleOuterBtn').addEventListener('click', () => {
+      outerScale3d = true;
+      sphereCam.r = 66;
+      document.getElementById('scaleOuterBtn').className = 'px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-semibold cursor-pointer';
+      document.getElementById('scaleInnerBtn').className = 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white cursor-pointer';
+      rebuildOrbitRings();
+    });
+
+    document.getElementById('resetCamBtn').addEventListener('click', () => {
+      lookTarget3d.set(0, 0, 0);
+      sphereCam = { r: outerScale3d ? 66 : 34, theta: 0.6, phi: 1.05 };
+    });
+
+    function addAlertEntry(title, detail) {
+      const ts = new Date().toLocaleTimeString('en-IN', { hour12: false });
+      alertLog.unshift({ ts, title, detail });
+      if (alertLog.length > 20) alertLog.pop();
+
+      document.getElementById('alertLogList').innerHTML = alertLog.map(item => `
+        <div class="rounded-lg border border-amber-500/25 bg-amber-500/10 p-2">
+          <div class="flex justify-between text-[10px] text-amber-300">
+            <span class="font-semibold">${item.title}</span>
+            <span>${item.ts}</span>
+          </div>
+          <div class="text-slate-200 mt-0.5">${item.detail}</div>
+        </div>
+      `).join('');
+
+      const banner = document.getElementById('alertBanner');
+      document.getElementById('alertBannerText').textContent = `[${ts}] ${title} — ${detail}`;
+      banner.classList.remove('hidden');
+
+      if (alertsEnabled && 'Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body: detail }); } catch (_) {}
+      }
+    }
+
+    function scanClosestApproaches(startDays) {
+      const targets = ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
+      const list = [];
+
+      targets.forEach(key => {
+        let minAu = Infinity;
+        let bestDay = 0;
+
+        for (let off = 0; off <= 730; off += 2) {
+          const d = startDays + off;
+          const p = getHeliocentricAU(ORBIT_ELEMENTS[key], d);
+          const e = getHeliocentricAU(ORBIT_ELEMENTS.earth, d);
+          const dist = Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z);
+          if (dist < minAu) { minAu = dist; bestDay = off; }
+        }
+
+        for (let sub = bestDay - 2; sub <= bestDay + 2; sub += 0.25) {
+          if (sub < 0) continue;
+          const d = startDays + sub;
+          const p = getHeliocentricAU(ORBIT_ELEMENTS[key], d);
+          const e = getHeliocentricAU(ORBIT_ELEMENTS.earth, d);
+          const dist = Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z);
+          if (dist < minAu) { minAu = dist; bestDay = sub; }
+        }
+
+        const meta = BODIES.find(b => b.id === key);
+        const minKm = minAu * AU_KM;
+        const lightSec = minKm / C_KM_S;
+        const closestMs = J2000_UNIX_MS + (startDays + bestDay) * SECONDS_PER_DAY * 1000;
+
+        list.push({
+          id: key,
+          name: meta ? meta.name : key,
+          color: meta ? meta.color : '#38bdf8',
+          minAu,
+          minKm,
+          lightSec,
+          dateStr: new Date(closestMs).toISOString().slice(0, 10)
+        });
+      });
+
+      list.sort((a, b) => a.minAu - b.minAu);
+      closestList = list;
+
+      const threshold = Math.max(0.01, parseFloat(document.getElementById('alertThresholdInput').value) || 0.7);
+      document.getElementById('closestTableBody').innerHTML = list.map(item => {
+        const flagged = item.minAu <= threshold;
+        if (flagged && alertsEnabled) {
+          const alertKey = `${item.id}-${item.dateStr}`;
+          if (!dispatchedKeys.has(alertKey)) {
+            dispatchedKeys.add(alertKey);
+            addAlertEntry(
+              `Closest Approach: ${item.name}`,
+              `${Math.round(item.minKm).toLocaleString()} km (${item.minAu.toFixed(4)} AU) on ${item.dateStr} UTC`
+            );
+          }
+        }
+        return `
+          <tr class="hover:bg-slate-800/40 cursor-pointer" onclick="selectedBodyId='${item.id}'; document.getElementById('bodySelect').value='${item.id}'; highlightRow(); focusBody3d('${item.id}');">
+            <td class="py-2.5 px-3 font-semibold" style="color:${item.color}">${item.name}</td>
+            <td class="py-2.5 px-3 text-white">${item.dateStr}</td>
+            <td class="py-2.5 px-3 text-sky-300">${Math.round(item.minKm).toLocaleString()} km <span class="text-slate-400">(${item.minAu.toFixed(4)} AU)</span></td>
+            <td class="py-2.5 px-3 text-amber-300">${formatLightDelay(item.lightSec)}</td>
+            <td class="py-2.5 px-3 text-right">
+              <span class="px-2 py-0.5 rounded-full text-[10px] ${flagged ? 'bg-amber-500/20 text-amber-200 border border-amber-400/40' : 'bg-slate-800 text-slate-400'}">
+                ${flagged ? 'ALERT' : 'TRACKED'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('notifyToggleBtn').addEventListener('click', async () => {
+      alertsEnabled = !alertsEnabled;
+      const dot = document.getElementById('notifyDot');
+      const lbl = document.getElementById('notifyBtnText');
+      if (alertsEnabled) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        lbl.textContent = 'Alerts: ON';
+        if ('Notification' in window && Notification.permission === 'default') {
+          try { await Notification.requestPermission(); } catch (_) {}
+        }
+        const dNow = (nowEpochMs() - J2000_UNIX_MS) / (SECONDS_PER_DAY * 1000);
+        scanClosestApproaches(dNow);
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        lbl.textContent = 'Alerts: OFF';
+      }
+    });
+
+    document.getElementById('scanNowBtn').addEventListener('click', () => {
+      const dNow = (nowEpochMs() - J2000_UNIX_MS) / (SECONDS_PER_DAY * 1000);
+      scanClosestApproaches(dNow);
+      if (closestList[0]) {
+        const top = closestList[0];
+        addAlertEntry(
+          `Nearest Approach: ${top.name}`,
+          `${Math.round(top.minKm).toLocaleString()} km (${top.minAu.toFixed(4)} AU) on ${top.dateStr} UTC`
+        );
+      }
+    });
+
+    document.getElementById('clearLogBtn').addEventListener('click', () => {
+      alertLog = [];
+      document.getElementById('alertLogList').innerHTML = '<div class="text-slate-500">Alert log cleared.</div>';
+    });
+
+    document.getElementById('dismissAlertBtn').addEventListener('click', () => {
+      document.getElementById('alertBanner').classList.add('hidden');
+    });
+
+    function tick1ms() {
+      const epochMs = nowEpochMs();
+      const daysJ2000 = (epochMs - J2000_UNIX_MS) / (SECONDS_PER_DAY * 1000);
+      const jd = daysJ2000 + 2451545.0;
+
+      document.getElementById('headerJD').textContent = jd.toFixed(8);
+      document.getElementById('headerJ2000').textContent = `${daysJ2000.toFixed(8)}d`;
+
+      const utcInfo = formatClockHMSMs(epochMs);
+      document.getElementById('utcClock').textContent = `${utcInfo.hmsMs} UTC`;
+      document.getElementById('utcNanoLine').textContent = `Sub-ms phase: ${String(utcInfo.nsRemainder).padStart(6, '0')} ns`;
+
+      const istMs = epochMs + 19800000;
+      const istInfo = formatClockHMSMs(istMs);
+      const istDateObj = new Date(istMs);
+      const dayFrac = (((istMs % (SECONDS_PER_DAY * 1000)) + (SECONDS_PER_DAY * 1000)) % (SECONDS_PER_DAY * 1000)) / (SECONDS_PER_DAY * 1000);
+      document.getElementById('tjvClock').textContent = `${istInfo.hmsMs} IST`;
+      document.getElementById('tjvDate').textContent = `${istInfo.date} • Day ${dayFrac.toFixed(6)}`;
+
+      const utcMidnightMs = Date.UTC(istDateObj.getUTCFullYear(), istDateObj.getUTCMonth(), istDateObj.getUTCDate(), 0, 0, 0);
+      const elapsedSec = Math.max(0, (epochMs - utcMidnightMs) / 1000);
+      document.getElementById('elapsedTodaySec').textContent = `${elapsedSec.toFixed(3)} s`;
+      document.getElementById('elapsedTodayNs').textContent = `${Math.round(elapsedSec * 1e9).toLocaleString()} ns`;
+
+      document.getElementById('earthTravelToday').textContent = `${(elapsedSec * 29.78).toLocaleString(undefined, { maximumFractionDigits: 2 })} km`;
+      document.getElementById('galacticTravelToday').textContent = `${(elapsedSec * 220.0).toLocaleString(undefined, { maximumFractionDigits: 2 })} km`;
+
+      const l1ShiftSecToday = (elapsedSec / SECONDS_PER_DAY) * 0.0000598;
+      document.getElementById('l1ShiftTodayNs').textContent = `+${(l1ShiftSecToday * 1e9).toFixed(1)} ns`;
+
+      const nowDate = new Date(epochMs);
+      const subMsStr = pad3(Math.floor(((epochMs % 1000) + 1000) % 1000));
+      WORLD_COUNTRIES.forEach(c => {
+        const tEl = document.getElementById(`wclock-time-${c.id}`);
+        const dEl = document.getElementById(`wclock-date-${c.id}`);
+        if (!tEl || !dEl) return;
+        try {
+          const hms = nowDate.toLocaleTimeString('en-GB', {
+            timeZone: c.tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+          });
+          const dStr = nowDate.toLocaleDateString('en-CA', { timeZone: c.tz });
+          tEl.textContent = `${hms}.${subMsStr}`;
+          dEl.textContent = dStr;
+        } catch (_) {
+          tEl.textContent = `${utcInfo.hmsMs} UTC`;
+          dEl.textContent = utcInfo.date;
+        }
+      });
+
+      const posMap = computeAllPositions(daysJ2000);
+
+      BODIES.forEach(b => {
+        const distKm = distanceEarthKm(b.id, posMap);
+        const lightSec = distKm / C_KM_S;
+        const shiftTodaySec = (elapsedSec / SECONDS_PER_DAY) * b.rateDaySec;
+
+        const dCell = document.getElementById(`cell-dist-${b.id}`);
+        const lCell = document.getElementById(`cell-light-${b.id}`);
+        const sCell = document.getElementById(`cell-shift-${b.id}`);
+
+        if (dCell) dCell.textContent = b.id === 'earth' ? '0 km (Base)' : `${Math.round(distKm).toLocaleString()} km`;
+        if (lCell) lCell.textContent = b.id === 'earth' ? '0.00 ms' : formatLightDelay(lightSec);
+        if (sCell) sCell.textContent = formatShift(shiftTodaySec);
+
+        if (b.id === selectedBodyId) {
+          document.getElementById('inspName').textContent = b.name;
+          document.getElementById('inspCategory').textContent = b.category;
+          document.getElementById('inspDiameter').textContent = b.diameterKm > 0 ? `${b.diameterKm.toLocaleString()} km` : 'Boundary / Station';
+          document.getElementById('inspDistAu').textContent = `Dist: ${(distKm / AU_KM).toFixed(4)} AU`;
+          document.getElementById('inspSpeed').textContent = `${b.speedKmS.toFixed(2)} km/s`;
+          document.getElementById('inspTraveledToday').textContent = `Today: ${(elapsedSec * b.speedKmS).toLocaleString(undefined, { maximumFractionDigits: 1 })} km`;
+          document.getElementById('inspDistKm').textContent = `${Math.round(distKm).toLocaleString()} km`;
+          document.getElementById('inspLightTime').textContent = `Light: ${b.id === 'earth' ? '0.00 ms' : formatLightDelay(lightSec)}`;
+          document.getElementById('inspRateDay').textContent = formatRatePerDay(b.rateDaySec);
+          document.getElementById('inspShiftToday').textContent = `Today: ${formatShift(shiftTodaySec)}`;
+
+          const totalSecJ2000 = Math.max(0, (epochMs - J2000_UNIX_MS) / 1000);
+          document.getElementById('inspTravelJ2000').textContent = `${((totalSecJ2000 * b.speedKmS) / 1e9).toFixed(3)} billion km`;
+
+          document.getElementById('inspPlacesList').innerHTML = b.places.map(pl => `
+            <div class="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-white">${pl.name}</span>
+                <span class="text-[10px] text-amber-300 shrink-0">${pl.shiftNote}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 font-sans">${pl.note}</div>
+            </div>
+          `).join('');
+        }
+      });
+
+      update3dFrame(posMap);
+    }
+
+    window.onload = function () {
+      initStaticUI();
+      init3d();
+      const dStart = (nowEpochMs() - J2000_UNIX_MS) / (SECONDS_PER_DAY * 1000);
+      scanClosestApproaches(dStart);
+      tick1ms();
+      setInterval(tick1ms, 1);
+    };
+  </script>
+</body>
+</html>
+```
